@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Mock Test – Code 1211</title>
+<style>
+  :root {
+    --desk-bg: #f3ede0;
+    --paper-bg: #ffffff;
+    --ink-black: #231915;
+    --ink-blue: #4e342e;
+    --ink-blue-dark: #3e2723;
+    --ink-blue-soft: rgba(78, 52, 46, 0.11);
+    --ink-red: #b91c1c;
+    --ink-red-soft: rgba(185, 28, 28, 0.10);
+    --ink-green: #15803d;
+    --ink-green-soft: rgba(21, 128, 61, 0.12);
+    --ink-amber: #8d6e63;
+    --border-gray: #d7ccc8;
+    --panel-bg: #fffdf8;
+    --ui-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --paper-font: 'Times New Roman', Times, Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 22px 16px 64px;
+    background: var(--desk-bg);
+    color: var(--ink-black);
+    font-family: var(--ui-font);
+    line-height: 1.5;
+  }
+
+  .workspace {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 22px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* A4 PAPER SHEET */
+  .a4-paper {
+    width: 100%;
+    max-width: 210mm;
+    min-height: 297mm;
+    background: var(--paper-bg);
+    padding: 18mm 18mm 22mm 18mm;
+    box-shadow: 0 10px 30px rgba(62, 39, 35, 0.12), 0 1px 4px rgba(62, 39, 35, 0.08);
+    border: 1px solid #e6decb;
+    border-radius: 2px;
+    font-family: var(--paper-font);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink-black);
+    position: relative;
+  }
+
+  /* EXAM HEADER */
+  .exam-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 2px solid #231915;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .header-left {
+    flex: 1;
+    text-align: center;
+  }
+  .header-left .series {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .header-right { flex: 1.2; text-align: center; }
+  .header-right .exam-time { font-style: italic; font-size: 14.5px; }
+  .exam-code-box {
+    display: inline-block;
+    border: 1.8px solid #231915;
+    padding: 2px 14px;
+    font-weight: 700;
+    font-size: 14.5px;
+    margin-top: 6px;
+    letter-spacing: 0.6px;
+  }
+
+  /* STUDENT INFO LINE */
+  .student-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #9ca3af;
+    font-size: 15.5px;
+  }
+  .info-field { display: flex; align-items: baseline; gap: 6px; }
+  .info-field.name-field { flex: 2; min-width: 240px; }
+  .info-field.small-field { flex: 1; min-width: 110px; }
+  .info-field label { font-weight: 700; white-space: nowrap; }
+  .info-field input {
+    flex: 1;
+    border: none;
+    border-bottom: 1px dotted #4b5563;
+    outline: none;
+    font-family: var(--paper-font);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-blue);
+    background: transparent;
+    padding: 0 4px 1px;
+    min-width: 60px;
+  }
+  .info-field input:focus {
+    border-bottom: 1.5px solid var(--ink-blue);
+    background: rgba(78, 52, 46, 0.05);
+  }
+
+  /* RED TEACHER SCORE STAMP */
+  .score-stamp {
+    display: none;
+    margin: 0 0 18px;
+    border: 2.5px solid var(--ink-red);
+    border-radius: 6px;
+    padding: 12px 16px;
+    background: #fff5f5;
+    color: var(--ink-red);
+    font-family: var(--ui-font);
+  }
+  .score-stamp.visible {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .score-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .score-grade { font-size: 27px; font-weight: 800; line-height: 1; }
+  .score-detail { font-size: 14px; color: #374151; font-weight: 600; }
+  .score-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stamp-btn {
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #1f2937;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .stamp-btn:hover { background: #f4ece0; }
+  .stamp-btn.active {
+    background: var(--ink-blue);
+    color: #fff;
+    border-color: var(--ink-blue);
+  }
+  .stamp-btn.wrong-active {
+    background: var(--ink-red);
+    color: #fff;
+    border-color: var(--ink-red);
+  }
+
+  /* SECTIONS & PASSAGES */
+  .section-block { margin-bottom: 20px; }
+  .section-instruction {
+    font-weight: 700;
+    font-style: italic;
+    margin: 14px 0 10px;
+    font-size: 15.5px;
+    text-align: justify;
+  }
+  .passage-box {
+    border: 1px solid #9ca3af;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    background: #fcfcfd;
+    text-align: justify;
+  }
+  .passage-box.plain { border: none; padding: 2px 0 6px; background: transparent; }
+  .passage-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 8px;
+    letter-spacing: 0.2px;
+  }
+  .passage-box p { margin: 0 0 8px; }
+  .passage-box.indent p { text-indent: 24px; }
+  .passage-box p:last-child { margin-bottom: 0; }
+  .passage-box ul { margin: 4px 0 8px 20px; padding: 0; }
+  .passage-box li { margin-bottom: 5px; }
+  .passage-subhead { font-weight: 700; margin: 8px 0 4px; }
+
+  /* QUESTIONS */
+  .question-item {
+    margin-bottom: 12px;
+    padding: 5px 7px;
+    border-radius: 5px;
+    transition: background 0.15s;
+    page-break-inside: avoid;
+  }
+  .question-item.hidden-by-filter { display: none; }
+  .question-item.flash-highlight { background: #f6efe6; }
+  .q-stem { margin-bottom: 5px; text-align: justify; }
+  .q-num { font-weight: 700; }
+  .q-sentences { margin: 4px 0 6px 14px; }
+  .q-sentences div { margin-bottom: 3px; text-align: justify; }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px 12px;
+    margin-left: 8px;
+  }
+  .options-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .options-grid.cols-1 { grid-template-columns: 1fr; }
+
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: text;
+    transition: background 0.12s;
+  }
+  .opt-btn:hover { background: rgba(78, 52, 46, 0.07); }
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 15px;
+    border: 2px solid transparent;
+    transition: all 0.15s ease;
+    margin-top: -1px;
+  }
+  .opt-text { flex: 1; }
+
+  /* ESPRESSO PEN CIRCLE */
+  .opt-btn.selected .opt-letter {
+    border: 2.2px solid var(--ink-blue);
+    color: var(--ink-blue);
+    background: var(--ink-blue-soft);
+    box-shadow: 0 0 0 1px rgba(78, 52, 46, 0.22);
+    transform: rotate(-4deg);
+  }
+  .opt-btn.selected .opt-text { color: var(--ink-blue); font-weight: 600; }
+
+  /* GRADED STATES */
+  .graded .opt-btn { cursor: default; }
+  .graded .opt-btn:hover { background: transparent; }
+
+  .opt-btn.is-correct .opt-letter {
+    border: 2.2px solid var(--ink-green) !important;
+    color: var(--ink-green) !important;
+    background: var(--ink-green-soft) !important;
+  }
+  .opt-btn.is-correct .opt-text { color: var(--ink-green) !important; font-weight: 700; }
+
+  .opt-btn.is-wrong .opt-letter {
+    border: 2.2px solid var(--ink-red) !important;
+    color: var(--ink-red) !important;
+    background: var(--ink-red-soft) !important;
+    text-decoration: line-through;
+  }
+  .opt-btn.is-wrong .opt-text { color: var(--ink-red) !important; text-decoration: line-through; }
+
+  .q-status-badge {
+    display: none;
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .graded .q-status-badge { display: inline-block; }
+  .q-status-badge.ok { background: #dcfce7; color: var(--ink-green); }
+  .q-status-badge.no { background: #fee2e2; color: var(--ink-red); }
+
+  /* EXPLANATION + HARD VOCAB + COLLOCATION NOTE */
+  .explain-toggle {
+    display: none;
+    margin: 4px 0 0 10px;
+    background: none;
+    border: none;
+    color: var(--ink-blue);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .graded .explain-toggle { display: inline-block; }
+  .explain-toggle:hover { text-decoration: underline; }
+
+  .explain-box {
+    display: none;
+    margin: 6px 0 4px 10px;
+    padding: 9px 12px;
+    border-left: 3.5px solid var(--ink-blue);
+    background: #faf6ef;
+    font-family: var(--ui-font);
+    font-size: 13.5px;
+    color: #1f2937;
+    border-radius: 0 6px 6px 0;
+  }
+  .explain-box.open { display: block; }
+  .exp-main { margin-bottom: 6px; }
+  .vocab-note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 12.6px;
+    color: #78350f;
+    margin-bottom: 6px;
+    line-height: 1.45;
+  }
+  .colloc-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f6efe6;
+    border: 1px solid #d7ccc8;
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 12.8px;
+    color: #4e342e;
+  }
+  .colloc-save-btn {
+    border: 1px solid #bcaaa4;
+    background: #fff;
+    color: var(--ink-blue);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .colloc-save-btn:hover { background: var(--ink-blue); color: #fff; }
+
+  .exam-end {
+    text-align: center;
+    font-weight: 700;
+    margin-top: 22px;
+    padding-top: 10px;
+    border-top: 1px solid #d1d5db;
+    letter-spacing: 1px;
+  }
+
+  /* HIGHLIGHTER MARKS */
+  mark.hl-mark {
+    color: inherit;
+    padding: 0 1px;
+    border-radius: 2px;
+    transition: outline 0.12s;
+  }
+  mark.hl-yellow { background: #fef08a; }
+  mark.hl-pink { background: #fbcfe8; }
+  mark.hl-green { background: #bbf7d0; }
+
+  body.eraser-mode mark.hl-mark {
+    cursor: pointer !important;
+    outline: 1.5px dashed #ef4444;
+  }
+  body.eraser-mode mark.hl-mark:hover {
+    background: #fecaca !important;
+    text-decoration: line-through;
+  }
+
+  /* FLOATING SELECTION POPOVER */
+  .sel-popover {
+    position: fixed;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    background: #3e2723;
+    color: #fff;
+    padding: 5px 8px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    font-family: var(--ui-font);
+    font-size: 12px;
+  }
+  .sel-popover.show { display: flex; }
+  .pop-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.75);
+    cursor: pointer;
+    padding: 0;
+  }
+  .pop-dot:hover { transform: scale(1.12); }
+  .pop-btn {
+    background: #5d4037;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pop-btn:hover { background: #3e2723; }
+  .pop-btn.close-pop {
+    background: transparent;
+    color: #9ca3af;
+    padding: 2px 5px;
+  }
+  .pop-btn.close-pop:hover { color: #fff; }
+
+  /* FLOATING SIDE PANEL */
+  .side-panel {
+    width: 330px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 18px;
+    background: var(--panel-bg);
+    border-radius: 10px;
+    box-shadow: 0 6px 22px rgba(62, 39, 35, 0.10);
+    border: 1px solid #dfd3c3;
+    max-height: calc(100vh - 36px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-tabs {
+    display: flex;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f7f1e5;
+  }
+  .panel-tab {
+    flex: 1;
+    padding: 11px 8px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4b5563;
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .panel-tab.active {
+    color: var(--ink-blue);
+    border-bottom-color: var(--ink-blue);
+    background: #fff;
+  }
+  .vocab-badge {
+    background: var(--ink-blue);
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .tab-pane {
+    display: none;
+    padding: 14px 15px 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .tab-pane.active { display: block; }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f4ece0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 11px;
+  }
+  .timer-display {
+    font-size: 23px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-blue);
+  }
+  .timer-display.warning { color: var(--ink-red); }
+  .timer-btn {
+    border: 1px solid #d1d5db;
+    background: #fff;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .timer-btn:hover { background: #e5e7eb; }
+
+  .progress-bar-wrap { margin-bottom: 11px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 4px;
+  }
+  .progress-track { height: 7px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--ink-blue); transition: width 0.2s; }
+
+  /* HIGHLIGHTER TOOLS */
+  .hl-tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .hl-tools-row2 {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .hl-btn {
+    border: 1px solid #d1d5db;
+    background: #fff;
+    border-radius: 6px;
+    padding: 5px 6px;
+    font-size: 11.8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .hl-btn:hover { background: #f7f1e5; }
+  .hl-btn.active {
+    border-color: var(--ink-blue);
+    background: #f6efe6;
+    box-shadow: 0 0 0 1.5px rgba(78, 52, 46, 0.25);
+  }
+  .hl-btn.eraser-active {
+    border-color: var(--ink-red);
+    background: #fef2f2;
+    color: var(--ink-red);
+    box-shadow: 0 0 0 1.5px rgba(185, 28, 28, 0.22);
+  }
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    border: 1px solid rgba(0,0,0,0.2);
+  }
+  .hl-tip {
+    font-size: 11.3px;
+    color: #6b7280;
+    margin: 0 0 11px;
+    line-height: 1.4;
+  }
+
+  /* QUESTION PALETTE GRID */
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    margin-bottom: 13px;
+  }
+  .q-cell {
+    aspect-ratio: 1;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #374151;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s;
+  }
+  .q-cell:hover { border-color: var(--ink-blue); }
+  .q-cell.answered { background: var(--ink-blue); color: #fff; border-color: var(--ink-blue); }
+  .q-cell.correct { background: var(--ink-green); color: #fff; border-color: var(--ink-green); }
+  .q-cell.wrong { background: var(--ink-red); color: #fff; border-color: var(--ink-red); }
+
+  /* MAIN ACTION BUTTONS */
+  .panel-actions { display: flex; flex-direction: column; gap: 7px; }
+  .btn-primary {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background: var(--ink-blue);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: #3e2723; }
+  .btn-secondary-row { display: flex; gap: 7px; }
+  .btn-secondary {
+    flex: 1;
+    padding: 7.5px 6px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #fff;
+    color: #374151;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: #f4ece0; }
+
+  /* VOCABULARY WORD BANK TAB */
+  .vocab-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    background: #faf6ef;
+    padding: 9px;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+  }
+  .vocab-form input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12.8px;
+    font-family: var(--ui-font);
+    outline: none;
+  }
+  .vocab-form input:focus { border-color: var(--ink-blue); }
+  .vocab-table-wrap {
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .vocab-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .vocab-table th {
+    background: #efe6d8;
+    color: #1e293b;
+    text-align: left;
+    padding: 6px 7px;
+    border-bottom: 1px solid #cbd5e1;
+    position: sticky;
+    top: 0;
+  }
+  .vocab-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: top;
+  }
+  .vocab-cell-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    padding: 2px 3px;
+    border-radius: 3px;
+    color: #111827;
+  }
+  .vocab-cell-input.en-col { font-weight: 700; color: var(--ink-blue); }
+  .vocab-cell-input:focus {
+    outline: none;
+    border-color: #a1887f;
+    background: #fff;
+  }
+  .vocab-del-btn {
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 2px 4px;
+  }
+  .vocab-del-btn:hover { color: var(--ink-red); }
+  .vocab-empty {
+    text-align: center;
+    color: #6b7280;
+    font-size: 12.2px;
+    padding: 18px 10px;
+  }
+
+  /* TOAST NOTIFICATION */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #3e2723;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s;
+    z-index: 10000;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1120px) {
+    .workspace { flex-direction: column-reverse; align-items: center; gap: 16px; }
+    .side-panel { width: 100%; max-width: 210mm; position: static; max-height: none; }
+  }
+  @media (max-width: 640px) {
+    body { padding: 10px 6px 40px; }
+    .a4-paper { padding: 18px 14px 28px; font-size: 15px; }
+    .exam-header { flex-direction: column; align-items: center; }
+    .options-grid { grid-template-columns: repeat(2, 1fr); }
+    .options-grid.cols-2 { grid-template-columns: 1fr; }
+    .q-grid { grid-template-columns: repeat(8, 1fr); }
+  }
+
+  /* PRINT A4 CLEAN */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .side-panel, .score-actions, .explain-toggle, .sel-popover, .toast, .colloc-save-btn {
+      display: none !important;
+    }
+    .workspace { display: block; max-width: none; }
+    .a4-paper {
+      box-shadow: none;
+      border: none;
+      max-width: none;
+      width: 100%;
+      padding: 10mm 12mm;
+      min-height: auto;
+    }
+    .opt-btn.selected .opt-letter,
+    mark.hl-yellow, mark.hl-pink, mark.hl-green,
+    .score-stamp, .explain-box, .vocab-note, .colloc-note {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body.print-no-hl mark.hl-mark {
+      background: transparent !important;
+      outline: none !important;
+      padding: 0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="workspace">
+  <!-- A4 PAPER -->
+  <main class="a4-paper" id="examPaper">
+    <header class="exam-header">
+      <div class="header-left">
+        <div class="series">STUDENT MOCK TEST</div>
+      </div>
+      <div class="header-right">
+        <div class="exam-time">Time allowed: 60 minutes</div>
+        <div class="exam-code-box">CODE: 1211</div>
+      </div>
+    </header>
+
+    <div class="student-info">
+      <div class="info-field name-field">
+        <label for="stName">Full Name:</label>
+        <input id="stName" type="text" placeholder="Enter your name..." autocomplete="off">
+      </div>
+      <div class="info-field small-field">
+        <label for="stId">ID:</label>
+        <input id="stId" type="text" placeholder="..." autocomplete="off">
+      </div>
+    </div>
+
+    <!-- SCORE STAMP & REVIEW MODES -->
+    <div class="score-stamp" id="scoreStamp">
+      <div class="score-top-row">
+        <div class="score-grade" id="scoreGrade">ĐIỂM: 0.0 / 10</div>
+        <div class="score-detail" id="scoreDetail">Đúng 0/50 câu</div>
+      </div>
+      <div class="score-actions">
+        <button class="stamp-btn" id="btnReviewWrong" onclick="setReviewMode('wrong')">Review câu sai (+ Giải thích)</button>
+        <button class="stamp-btn" id="btnReviewAll" onclick="setReviewMode('all')">Review toàn bộ (+ Giải thích)</button>
+        <button class="stamp-btn" id="btnReviewClean" onclick="setReviewMode('clean')">Thu gọn giải thích</button>
+      </div>
+    </div>
+
+    <div id="examContent"></div>
+
+    <div class="exam-end">--- THE END ---</div>
+  </main>
+
+  <!-- FLOATING SIDE CONTROL PANEL -->
+  <aside class="side-panel">
+    <div class="panel-tabs">
+      <button class="panel-tab active" id="tabBtnExam" onclick="switchTab('exam')">📝 Phòng thi</button>
+      <button class="panel-tab" id="tabBtnVocab" onclick="switchTab('vocab')">
+        📚 Từ vựng <span class="vocab-badge" id="vocabCountBadge">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: EXAM CONTROLS -->
+    <div class="tab-pane active" id="tabExam">
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">60:00</div>
+        <button class="timer-btn" id="timerToggleBtn" onclick="toggleTimer()">Bắt đầu</button>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-meta">
+          <span>Tiến độ làm bài</span>
+          <span id="progressText">0 / 50</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="panel-title"><span>Bút dạ quang &amp; Xóa từng phần</span></div>
+      <div class="hl-tools">
+        <button class="hl-btn" id="hlYellow" onclick="setTool('yellow')">
+          <span class="swatch" style="background:#fef08a;"></span> Vàng
+        </button>
+        <button class="hl-btn" id="hlPink" onclick="setTool('pink')">
+          <span class="swatch" style="background:#fbcfe8;"></span> Hồng
+        </button>
+        <button class="hl-btn" id="hlGreen" onclick="setTool('green')">
+          <span class="swatch" style="background:#bbf7d0;"></span> Xanh
+        </button>
+      </div>
+      <div class="hl-tools-row2">
+        <button class="hl-btn" id="hlEraser" onclick="setTool('eraser')">🧽 Xóa từng phần</button>
+        <button class="hl-btn" onclick="clearAllHighlights()">Xóa hết</button>
+      </div>
+      <div class="hl-tip" id="hlTip">Bôi đen bất kỳ từ/cụm nào trên đề để highlight hoặc lưu từ vựng. Bật <strong>Xóa từng phần</strong> rồi bấm vào đoạn cần xóa (hoặc bấm đúp vào vùng highlight).</div>
+
+      <div class="panel-title"><span>Phiếu theo dõi câu hỏi (1–50)</span></div>
+      <div class="q-grid" id="qGrid"></div>
+
+      <div class="panel-actions">
+        <button class="btn-primary" id="btnSubmit" onclick="submitExam()">Nộp bài &amp; Chấm điểm</button>
+        <div class="btn-secondary-row">
+          <button class="btn-secondary" onclick="exportExamPDF(false)" title="Xuất PDF bài làm sạch (không kèm nét highlight)">📄 PDF Bài làm</button>
+          <button class="btn-secondary" onclick="exportExamPDF(true)" title="Xuất PDF bài làm giữ nguyên toàn bộ highlight màu">🖍️ PDF Full Highlight</button>
+        </div>
+        <button class="btn-secondary" onclick="resetExam()">Làm lại từ đầu</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: VOCABULARY BANK (EN - VI) -->
+    <div class="tab-pane" id="tabVocab">
+      <div class="panel-title">
+        <span>Khối lưu từ vựng (Anh – Việt)</span>
+      </div>
+      <div class="vocab-form">
+        <input type="text" id="inpVocabEn" placeholder="Tiếng Anh (VD: fit the bill)" autocomplete="off">
+        <input type="text" id="inpVocabVi" placeholder="Nghĩa tiếng Việt (VD: đáp ứng yêu cầu)" autocomplete="off">
+        <button class="btn-primary" style="padding:7px; font-size:12.5px;" onclick="addVocabFromForm()">+ Thêm vào bảng từ vựng</button>
+      </div>
+
+      <div class="vocab-table-wrap">
+        <table class="vocab-table">
+          <thead>
+            <tr>
+              <th style="width:45%;">Tiếng Anh</th>
+              <th style="width:47%;">Tiếng Việt</th>
+              <th style="width:8%;"></th>
+            </tr>
+          </thead>
+          <tbody id="vocabTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel-actions">
+        <button class="btn-primary" onclick="exportVocabPDF()">📄 Xuất PDF Bảng Từ Vựng</button>
+        <div class="btn-secondary-row">
+          <button class="btn-secondary" onclick="exportExamPDF(true)">🖍️ PDF Full Highlight</button>
+          <button class="btn-secondary" onclick="clearVocabList()">Xóa bảng từ</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- FLOATING QUICK POPOVER FOR SELECTED TEXT -->
+<div class="sel-popover" id="selPopover">
+  <button class="pop-dot" style="background:#fef08a;" title="Highlight Vàng" onmousedown="event.preventDefault()" onclick="applyPopoverHighlight('yellow')"></button>
+  <button class="pop-dot" style="background:#fbcfe8;" title="Highlight Hồng" onmousedown="event.preventDefault()" onclick="applyPopoverHighlight('pink')"></button>
+  <button class="pop-dot" style="background:#bbf7d0;" title="Highlight Xanh" onmousedown="event.preventDefault()" onclick="applyPopoverHighlight('green')"></button>
+  <button class="pop-btn" onmousedown="event.preventDefault()" onclick="saveSelectedToVocab()">+ Lưu từ</button>
+  <button class="pop-btn close-pop" onmousedown="event.preventDefault()" onclick="hidePopover()">✕</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EXAM_CODE = "1211";
+const TOTAL_QUESTIONS = 50;
+const EXAM_DATA = {"sections": [{"instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the best answer to each of the following questions.", "passageTitle": "Cities That Breathe", "passageStyle": "plain", "passage": "<p>Every rainy season, millions of urban residents watch the streets fill with water and wonder whether their city was ever designed with nature in mind. For most of the twentieth century, the answer was no. Cities expanded rapidly, covering farmland with concrete and replacing rivers with pipe systems, and the result has been more and more flooding, less and less green space, and a steady rise in urban temperatures. The more <strong>impervious</strong> surfaces a city has, the harder it becomes for rainwater to go anywhere but up.</p>\n            <p>That is precisely the concern that landscape architect Kongjian Yu set out to deal with. Growing up in rural China, he watched a slow, willow-lined river transform into a dangerous, channelised stream after modernisation removed <strong>its</strong> natural buffers. Motivated by that loss, Yu developed the sponge city concept, which seeks to restore what urbanisation has taken away. Rather than channelling stormwater away, sponge cities use ponds, wetlands, and plantings to absorb and store it, improving both ecological health and the quality of life for residents. Permeable surfaces replace sealed pavements, rain gardens collect runoff, and green roofs reduce the load on drainage infrastructure. This approach has since been adopted at over 640 sites across 250 municipalities in China.</p>\n            <p>The benefits, however, go well beyond flood control. Vertical forests and tree-lined corridors help reduce urban heat, lower residents' carbon footprint, and make cities more comfortable to live in. These are not decorative additions; they are climate adaptation strategies that respond to several problems at once. <u><strong>Resilience, experts argue, is only unlocked when adaptation and mitigation are pursued hand in hand, working with nature rather than against it.</strong></u></p>\n            <p>Whether cities worldwide can expand green infrastructure fast enough remains a concern among urban planners. But for communities that have lived with seasonal flooding for years, a park that drinks the storm feels less like a design trend and more like a <strong>genuine</strong> solution.</p>", "questions": [{"num": 1, "stem": "Which of the following is true according to paragraph 4?", "cols": 1, "answer": "B", "options": ["Cities worldwide have already expanded green infrastructure fast enough to prevent seasonal flooding.", "Some urban planners are still unsure whether green infrastructure can be expanded quickly enough.", "Urban planners believe sponge cities are no longer useful for areas with seasonal flooding.", "Communities affected by flooding usually see green parks as only a fashionable design idea."], "explanation": "Đoạn 4 nêu rõ: <em>Whether cities worldwide can expand green infrastructure fast enough remains a concern among urban planners</em>.", "vocabNotes": "<em>seasonal flooding</em>: lũ lụt theo mùa; <em>urban planner</em>: nhà quy hoạch đô thị; <em>fashionable (adj)</em>: hợp mốt.", "collocEn": "green infrastructure", "collocVi": "cơ sở hạ tầng xanh"}, {"num": 2, "stem": "The word \"<strong>impervious</strong>\" in paragraph 1 is closest in meaning to ________.", "cols": 4, "answer": "C", "options": ["fragile", "crowded", "sealed", "uneven"], "explanation": "<em>impervious</em> (không thấm nước) đồng nghĩa với <em>sealed</em> (bịt kín, không cho nước thấm qua).", "vocabNotes": "<em>impervious (adj)</em>: không thấm nước; <em>fragile (adj)</em>: dễ vỡ; <em>sealed (adj)</em>: bịt kín; <em>uneven (adj)</em>: không bằng phẳng.", "collocEn": "impervious surfaces", "collocVi": "các bề mặt không thấm nước"}, {"num": 3, "stem": "Which of the following is NOT presented as part of the nature-based response in paragraph 2?", "cols": 1, "answer": "A", "options": ["Increasing the speed at which stormwater is pushed through pipes.", "Letting some paved areas allow rainwater to pass into the ground.", "Holding excess rain temporarily in ponds and wetland-like spaces.", "Using planted areas to collect runoff before it overloads drains."], "explanation": "Đoạn 2 nói rõ <em>Rather than channelling stormwater away</em> (thay vì dẫn thoát nước mưa nhanh qua cống), thành phố bọt biển giữ và thấm nước.", "vocabNotes": "<em>stormwater (n)</em>: nước mưa lớn; <em>runoff (n)</em>: nước chảy tràn bề mặt; <em>overload (v)</em>: làm quá tải.", "collocEn": "drainage infrastructure", "collocVi": "cơ sở hạ tầng thoát nước"}, {"num": 4, "stem": "The word \"<strong>its</strong>\" in paragraph 2 refers to ________.", "cols": 2, "answer": "B", "options": ["a modern drainage canal", "a willow-lined river", "modernization", "rural China"], "explanation": "<em>he watched a slow, willow-lined river transform into a dangerous, channelised stream after modernisation removed its natural buffers</em> → <em>its</em> chỉ con sông có hàng liễu (<em>a willow-lined river</em>).", "vocabNotes": "<em>willow-lined (adj)</em>: có hàng liễu ven bờ; <em>channelised (adj)</em>: bị kênh hóa; <em>natural buffer</em>: vùng đệm tự nhiên.", "collocEn": "natural buffers", "collocVi": "các vùng đệm tự nhiên"}, {"num": 5, "stem": "Which of the following best paraphrases the underlined sentence in paragraph 3?", "cols": 1, "answer": "A", "options": ["According to experts, true resilience is exclusively attained when adaptation and mitigation are executed simultaneously in harmony with natural processes.", "Experts argue that resilience requires adaptation and mitigation to be developed separately, provided that both ultimately seek to control natural elements.", "Experts believe that cities can only achieve full resilience if they prioritize adaptation strategies over mitigation while cooperating with natural forces.", "It is suggested by experts that combining adaptation and mitigation will automatically guarantee resilience, regardless of how extreme natural events become."], "explanation": "<em>is only unlocked</em> = <em>is exclusively attained</em>; <em>pursued hand in hand</em> = <em>executed simultaneously</em>; <em>working with nature</em> = <em>in harmony with natural processes</em>.", "vocabNotes": "<em>resilience (n)</em>: khả năng chống chịu; <em>exclusively (adv)</em>: chỉ duy nhất; <em>simultaneously (adv)</em>: đồng thời; <em>mitigation (n)</em>: sự giảm nhẹ.", "collocEn": "pursue hand in hand", "collocVi": "thực hiện song hành cùng nhau"}, {"num": 6, "stem": "In which paragraph does the author explain the multiple climate benefits of nature-based urban infrastructure?", "cols": 4, "answer": "A", "options": ["Paragraph 3", "Paragraph 1", "Paragraph 4", "Paragraph 2"], "explanation": "Đoạn 3 nêu các lợi ích khí hậu vượt xa kiểm soát lũ: giảm nhiệt đô thị, giảm dấu chân carbon, làm thành phố dễ sống hơn.", "vocabNotes": "<em>vertical forest</em>: rừng thẳng đứng (cây xanh trên nhà cao tầng); <em>decorative (adj)</em>: mang tính trang trí.", "collocEn": "lower carbon footprint", "collocVi": "giảm lượng khí thải carbon"}, {"num": 7, "stem": "Which paragraph highlights a logistical concern about the pace of implementing green infrastructure before affirming its practical value?", "cols": 4, "answer": "A", "options": ["Paragraph 4", "Paragraph 2", "Paragraph 3", "Paragraph 1"], "explanation": "Đoạn 4 mở đầu bằng lo ngại tốc độ mở rộng hạ tầng xanh, sau đó khẳng định giá trị thực tiễn như một giải pháp thực thụ.", "vocabNotes": "<em>logistical (adj)</em>: thuộc về hậu cần/triển khai; <em>pace (n)</em>: tốc độ; <em>affirm (v)</em>: khẳng định.", "collocEn": "practical value", "collocVi": "giá trị thực tiễn"}, {"num": 8, "stem": "The word \"<strong>genuine</strong>\" in paragraph 4 is OPPOSITE in meaning to ________.", "cols": 4, "answer": "B", "options": ["risky", "superficial", "impractical", "temporary"], "explanation": "<em>genuine</em> (thực sự, có chiều sâu) trái nghĩa với <em>superficial</em> (hời hợt, bề nổi, chỉ là trào lưu).", "vocabNotes": "<em>genuine (adj)</em>: thực sự, chân chính; <em>superficial (adj)</em>: hời hợt, bề mặt; <em>impractical (adj)</em>: thiếu thực tế; <em>temporary (adj)</em>: tạm thời.", "collocEn": "a genuine solution", "collocVi": "một giải pháp thực sự"}]}, {"instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks.", "passageTitle": "HOW RAPID URBANISATION RESHAPES MODERN MEGA-CITIES", "passageStyle": "plain", "passage": "<p>Over the past half-century, the global shift from rural farming villages to bustling urban centres has accelerated at an unprecedented rate. Today, more than half of the world's population resides in cities, <strong>(9)</strong> ________. Drawn by better healthcare, specialised universities, and diverse career vacancies, millions of young migrants relocate to metropolitan hubs every single year.</p>\n            <p>However, unmanaged population growth places immense pressure on public infrastructure. <strong>(10)</strong> ________, commuting across major capitals during peak rush hours can consume up to three hours daily. At the same time, fierce competition for limited downtown land has pushed apartment rents sharply upward, <strong>(11)</strong> ________.</p>\n            <p>To prevent uncontrolled urban sprawl from swallowing surrounding farmland, forward-thinking city planners are redesigning metropolitan layouts around public transit. Instead of building endless highways for private cars, municipal governments invest heavily in high-speed metro lines and dedicated cycling lanes <strong>(12)</strong> ________. Ultimately, <strong>(13)</strong> ________, the more liveable and equitable tomorrow's cities will become.</p>", "questions": [{"num": 9, "stem": "", "cols": 1, "answer": "C", "options": ["although metropolitan areas rarely provide reliable public hospitals or schools", "which was completely abandoned by rural residents seeking affordable farmland", "and demographers predict that this proportion will approach seventy percent by 2050", "because agricultural production no longer depends on clean freshwater supplies"], "explanation": "Mệnh đề nối tiếp bằng <em>and</em> bổ sung dự báo thống kê hợp logic cho câu dân số đô thị hiện tại.", "vocabNotes": "<em>demographer (n)</em>: nhà nhân khẩu học; <em>proportion (n)</em>: tỉ lệ; <em>unprecedented (adj)</em>: chưa từng có.", "collocEn": "accelerate at an unprecedented rate", "collocVi": "tăng tốc với tốc độ chưa từng có"}, {"num": 10, "stem": "", "cols": 1, "answer": "B", "options": ["Although underground metro systems completely eliminated every traffic jam", "When road networks fail to expand as fast as private vehicle ownership", "Because urban commuters already enjoy empty streets throughout the morning", "Unless city planners reduce the number of pedestrian crossings downtown"], "explanation": "Giải thích nguyên nhân khiến việc đi lại giờ cao điểm tốn tới 3 tiếng: khi mạng lưới đường không mở rộng kịp lượng xe cá nhân.", "vocabNotes": "<em>commute (v)</em>: đi lại hằng ngày giữa nhà và nơi làm; <em>vehicle ownership</em>: tỷ lệ sở hữu phương tiện.", "collocEn": "place immense pressure on", "collocVi": "đặt áp lực khổng lồ lên"}, {"num": 11, "stem": "", "cols": 1, "answer": "B", "options": ["which encourages newly graduated students to purchase luxury downtown villas easily", "making affordable family housing increasingly out of reach for low-income workers", "so that municipal governments never need to regulate urban rental markets", "made by rural architects hoping to preserve historic colonial neighbourhoods"], "explanation": "Mệnh đề phân từ hiện tại (<em>making...</em>) nêu hệ quả trực tiếp của việc giá thuê căn hộ tăng vọt.", "vocabNotes": "<em>out of reach</em>: ngoài tầm với; <em>fierce competition</em>: cạnh tranh gay gắt; <em>municipal (adj)</em>: thuộc chính quyền thành phố.", "collocEn": "out of reach for", "collocVi": "ngoài tầm với đối với"}, {"num": 12, "stem": "", "cols": 1, "answer": "B", "options": ["whom local commuters rely on whenever rush-hour trains break down", "that connect dense residential suburbs directly to central employment zones", "where private motorists are encouraged to park along narrow historic footpaths", "whose construction completely halted the expansion of renewable energy grids"], "explanation": "Mệnh đề quan hệ <em>that connect...</em> bổ nghĩa trực tiếp cho <em>high-speed metro lines and dedicated cycling lanes</em>.", "vocabNotes": "<em>dedicated (adj)</em>: dành riêng cho; <em>residential suburb</em>: vùng ngoại ô dân cư; <em>halt (v)</em>: làm ngưng trệ.", "collocEn": "urban sprawl", "collocVi": "sự mở rộng đô thị thiếu kiểm soát"}, {"num": 13, "stem": "", "cols": 1, "answer": "B", "options": ["more thoughtfully than cities balanced modern infrastructure with green public spaces", "the more thoughtfully cities balance modern infrastructure with green public spaces", "as thoughtfully as cities can balance modern infrastructure with green public spaces", "the most thoughtfully cities balance modern infrastructure with green public spaces"], "explanation": "Cấu trúc so sánh kép: <em>The + so sánh hơn + S + V, the + so sánh hơn + S + V</em> (vế sau là <em>the more liveable and equitable...</em>).", "vocabNotes": "<em>equitable (adj)</em>: công bằng; <em>liveable (adj)</em>: đáng sống; <em>thoughtfully (adv)</em>: một cách thấu đáo.", "collocEn": "liveable and equitable cities", "collocVi": "những thành phố đáng sống và công bằng"}]}, {"instruction": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the best answer to each of the following questions.", "passageStyle": "plain", "passage": "<p>A comprehensive survey conducted by the Pew Research Center in early 2025 examined climate change perceptions across nine middle-income nations, including Argentina, Brazil, India, Indonesia, Kenya, Mexico, Nigeria, South Africa, and Turkey. <strong>[I]</strong> The findings reveal widespread anxiety about environmental transformations affecting local communities. When researchers needed data that would accurately represent developing economies' perspectives on global warming, these particular countries seemed to <strong>fit the bill</strong> perfectly. Remarkably, 74% of surveyed adults confirmed that climate change impacts their immediate surroundings to some degree. This vulnerability assessment demonstrates how anthropogenic factors increasingly threaten regional stability and economic prosperity.</p>\n            <p><strong>[II]</strong> In Brazil and Indonesia, overwhelming majorities - exceeding 90% - anticipate experiencing direct harm from environmental changes during their lifetimes. Such overwhelming consensus reflects genuine concerns about immediate climate risks. This stark reality underscores the immediacy of climate concerns in vulnerable regions where adaptive infrastructure remains limited. The data suggest diminishing adaptive capacity among populations facing escalating environmental pressures and insufficient governmental mitigation strategies.</p>\n            <p>Water-related catastrophes dominate public fears across all surveyed territories. Approximately 47% of respondents identified droughts and water shortages as their primary environmental worry, significantly surpassing concerns about heat waves, flooding, or rising sea levels. These preferences reflect practical realities in regions where agricultural livelihoods and freshwater access remain precarious. Altered precipitation patterns and ecosystem degradation continue to threaten food security and sustainable development goals across these vulnerable populations. <strong>[III]</strong></p>\n            <p>Despite mounting anxieties, optimism persists regarding collective action potential. An encouraging 80% of participants expressed willingness to modify their daily routines and professional practices to mitigate climate effects. However, confidence in international cooperation varies considerably, with 62% believing global collaboration can substantially reduce environmental degradation. <strong>They</strong> recognize that individual efforts alone cannot address systemic challenges requiring coordinated governmental and corporate responses. <strong>[IV]</strong> The survey ultimately highlights both the urgency felt by citizens in developing nations and their readiness to contribute toward meaningful solutions through enhanced environmental governance and reduced carbon footprints.</p>", "questions": [{"num": 14, "stem": "The phrase \"<strong>fit the bill</strong>\" in paragraph 1 is closest in meaning to ________.", "cols": 2, "answer": "C", "options": ["set a limit", "raise an objection", "meet the requirements", "cover the expenses"], "explanation": "Thành ngữ <em>fit the bill</em> = hoàn toàn phù hợp, đáp ứng đúng yêu cầu (<em>meet the requirements</em>).", "vocabNotes": "<em>raise an objection</em>: đưa ra sự phản đối; <em>cover the expenses</em>: trang trải chi phí; <em>anthropogenic (adj)</em>: do con người gây ra.", "collocEn": "fit the bill", "collocVi": "đáp ứng đúng yêu cầu, phù hợp"}, {"num": 15, "stem": "According to paragraph 2, what do the survey results indicate about populations in vulnerable regions?", "cols": 1, "answer": "B", "options": ["They rely primarily on government mitigation strategies rather than personal awareness.", "They face growing environmental pressures alongside limited adaptive capacity.", "They have already built strong adaptive infrastructure to prevent climate harm.", "They expect environmental changes to affect future generations rather than themselves."], "explanation": "Đoạn 2 nêu: <em>diminishing adaptive capacity among populations facing escalating environmental pressures</em>.", "vocabNotes": "<em>diminishing (adj)</em>: suy giảm dần; <em>escalating (adj)</em>: leo thang; <em>consensus (n)</em>: sự đồng thuận.", "collocEn": "adaptive capacity", "collocVi": "năng lực thích ứng"}, {"num": 16, "stem": "Which of the following is TRUE according to the passage?", "cols": 1, "answer": "A", "options": ["Most participants demonstrated willingness to change personal behaviors while recognizing that individual efforts cannot solve systemic problems.", "Less than half of the respondents expressed confidence that international cooperation can effectively reduce environmental issues.", "Brazil and Indonesia showed moderate climate anxiety, with fewer than 80% expecting direct environmental harm.", "Heat waves and flooding concerns significantly exceeded water-related disaster fears among surveyed populations."], "explanation": "Đoạn 4: 80% sẵn sàng thay đổi thói quen cá nhân, nhưng họ nhận ra nỗ lực cá nhân đơn lẻ không giải quyết được vấn đề hệ thống.", "vocabNotes": "<em>systemic (adj)</em>: mang tính hệ thống; <em>moderate (adj)</em>: vừa phải; <em>exceed (v)</em>: vượt quá.", "collocEn": "collective action", "collocVi": "hành động tập thể"}, {"num": 17, "stem": "All of the following concerns were mentioned in the survey <strong>EXCEPT</strong> ________.", "cols": 4, "answer": "C", "options": ["Heat waves", "Rising sea levels", "Air pollution", "Droughts"], "explanation": "Đoạn 3 nhắc đến hạn hán (<em>droughts</em>), sóng nhiệt (<em>heat waves</em>), lũ lụt, nước biển dâng (<em>rising sea levels</em>); không nhắc <em>Air pollution</em>.", "vocabNotes": "<em>drought (n)</em>: hạn hán; <em>heat wave (n)</em>: đợt nắng nóng gay gắt; <em>catastrophe (n)</em>: thảm họa.", "collocEn": "water-related catastrophes", "collocVi": "các thảm họa liên quan đến nước"}, {"num": 18, "stem": "Where in the passage does the following sentence best fit?<br><em><strong>The personal dimension of climate threats emerged as particularly striking throughout the investigation.</strong></em>", "cols": 4, "answer": "B", "options": ["[III]", "[II]", "[IV]", "[I]"], "explanation": "Vị trí <strong>[II]</strong> mở đầu đoạn 2 rất khớp: giới thiệu khía cạnh cá nhân (<em>personal dimension</em>), ngay sau đó là dẫn chứng >90% người dân Brazil & Indonesia lo bị tổn hại trực tiếp trong chính cuộc đời họ.", "vocabNotes": "<em>dimension (n)</em>: khía cạnh, chiều kích; <em>striking (adj)</em>: nổi bật, gây ấn tượng mạnh.", "collocEn": "during one's lifetime", "collocVi": "trong suốt cuộc đời của ai"}, {"num": 19, "stem": "Which of the following best summarises paragraph 3?", "cols": 1, "answer": "D", "options": ["Multiple climate threats, including flooding, heat waves, and droughts, create equal concerns for agricultural sustainability across surveyed territories.", "Environmental anxieties vary significantly, with water access and extreme weather creating similar challenges for regional development goals.", "Climate degradation affects food security through interconnected factors, with ecosystem changes threatening sustainable agricultural practices.", "Water disasters dominate environmental fears, with droughts being the top concern above other climate threats in agricultural regions."], "explanation": "Câu chủ đề đoạn 3: thảm họa liên quan đến nước chiếm ưu thế trong nỗi lo, đặc biệt là hạn hán & thiếu nước (47%) vượt xa các mối lo khác ở vùng nông nghiệp.", "vocabNotes": "<em>precarious (adj)</em>: bấp bênh; <em>precipitation (n)</em>: lượng mưa; <em>degradation (n)</em>: sự suy thoái.", "collocEn": "food security", "collocVi": "an ninh lương thực"}, {"num": 20, "stem": "The word \"<strong>They</strong>\" in paragraph 4 refers to ________.", "cols": 4, "answer": "B", "options": ["responses", "participants", "solutions", "challenges"], "explanation": "<em>An encouraging 80% of participants expressed... They recognize that individual efforts alone...</em> → <em>They</em> chỉ những người tham gia khảo sát (<em>participants</em>).", "vocabNotes": "<em>participant (n)</em>: người tham gia; <em>corporate (adj)</em>: thuộc về doanh nghiệp.", "collocEn": "environmental governance", "collocVi": "quản trị môi trường"}, {"num": 21, "stem": "What conclusion can be drawn from the fourth paragraph?", "cols": 1, "answer": "B", "options": ["Concerns about environmental degradation are declining as public optimism increases.", "Public support for personal action exists alongside mixed views on global cooperation and a need for broader institutional action.", "Citizens in middle-income countries view international agreements as the sole driver of climate progress and they can hardly mitigate environmental degradation.", "Willingness to change daily routines guarantees that corporate emissions will drop immediately."], "explanation": "Đoạn 4 thể hiện đủ 3 ý: ủng hộ hành động cá nhân (80%), niềm tin vào hợp tác toàn cầu còn khác nhau (62%), và cần phản ứng phối hợp từ chính phủ/doanh nghiệp.", "vocabNotes": "<em>mixed views</em>: các quan điểm trái chiều/khác nhau; <em>institutional action</em>: hành động ở cấp tổ chức/chính phủ.", "collocEn": "coordinated governmental and corporate responses", "collocVi": "phản ứng phối hợp giữa chính phủ và doanh nghiệp"}, {"num": 22, "stem": "Which of the following can be inferred from the passage?", "cols": 1, "answer": "D", "options": ["Water shortages affect coastal regions more severely than inland areas across surveyed territories.", "Individual behavioral changes prove more effective than governmental policies in reducing environmental degradation.", "Developed countries show significantly higher confidence in international cooperation than surveyed developing nations.", "Middle-income nations lack adequate resources and infrastructure to effectively address escalating climate impacts."], "explanation": "Suy luận trực tiếp từ đoạn 2: <em>adaptive infrastructure remains limited... diminishing adaptive capacity... insufficient governmental mitigation strategies</em>.", "vocabNotes": "<em>adequate (adj)</em>: đầy đủ; <em>insufficient (adj)</em>: không đủ; <em>inland (adj)</em>: trong đất liền.", "collocEn": "escalating climate impacts", "collocVi": "các tác động khí hậu ngày càng leo thang"}, {"num": 23, "stem": "Which of the following would be the best title for the passage?", "cols": 1, "answer": "A", "options": ["Climate Anxiety and Action Readiness in Middle-Income Countries", "Droughts And Water Shortages: Major Environmental Threat to Developing Regions", "Global Treaties: Solving Climate Change in Middle-Income Nations", "Measuring Carbon Footprints Across Nine Developing Economies"], "explanation": "Bao quát toàn bài: cả nỗi lo khí hậu (đoạn 1–3) lẫn sự sẵn sàng hành động (đoạn 4) tại 9 quốc gia thu nhập trung bình.", "vocabNotes": "<em>readiness (n)</em>: sự sẵn sàng; <em>treaty (n)</em>: hiệp ước.", "collocEn": "widespread anxiety", "collocVi": "sự lo lắng lan rộng"}]}, {"instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the best arrangement of utterances or sentences to make a meaningful exchange or text in each of the following questions.", "questions": [{"num": 24, "stem": "", "cols": 4, "answer": "D", "sentences": ["<strong>a.</strong> Such optimism, however, overlooks the fact that urban job opportunities are unevenly distributed and frequently go to applicants who already hold recognised qualifications.", "<strong>b.</strong> Every year, millions of rural families migrate to large cities in the belief that urban life will automatically translate into higher incomes and better prospects for their children.", "<strong>c.</strong> Those who arrive without such qualifications are therefore likely to end up in insecure, poorly paid work in the informal sector, with little protection against sudden unemployment.", "<strong>d.</strong> This widening gap between expectation and reality helps explain why a significant proportion of newcomers eventually return to their villages, often poorer than when they left.", "<strong>e.</strong> Admittedly, the move does pay off for a considerable number of them, since cities concentrate far more employment, education and healthcare than the countryside can offer."], "options": ["e-b-a-c-d", "b-e-c-a-d", "b-a-e-d-c", "b-e-a-c-d"], "explanation": "Đặt vấn đề di cư với niềm tin lạc quan (b) → Thừa nhận mặt tốt <em>Admittedly</em> (e) → Chuyển ý <em>Such optimism, however</em> (a) → Hệ quả cho người thiếu bằng cấp <em>without such qualifications</em> (c) → Kết luận khoảng cách kỳ vọng & thực tế (d).", "vocabNotes": "<em>admittedly (adv)</em>: phải thừa nhận rằng; <em>pay off (phr.v)</em>: đem lại kết quả tốt; <em>informal sector</em>: khu vực kinh tế phi chính thức.", "collocEn": "recognised qualifications", "collocVi": "bằng cấp được công nhận"}, {"num": 25, "stem": "", "cols": 4, "answer": "A", "sentences": ["<strong>a.</strong> The latter, however, usually conserves far more energy, because the product never has to be broken down, transported and manufactured all over again.", "<strong>b.</strong> Many households assume that placing glass bottles and plastic containers in the recycling bin is the most environmentally responsible action they can take.", "<strong>c.</strong> Environmental campaigners therefore urge consumers to ask themselves whether an item can be reused before they consign it to any bin, however convenient recycling may seem.", "<strong>d.</strong> Yet recycling and reusing, although frequently mentioned in the same breath, are fundamentally different processes with quite different consequences for the environment.", "<strong>e.</strong> Recycling converts discarded materials into raw materials that must then be processed into new goods, whereas reusing keeps the original object in circulation for as long as it remains functional."], "options": ["b-d-e-a-c", "b-d-e-c-a", "d-b-e-a-c", "d-b-c-a-e"], "explanation": "Quan niệm phổ biến về tái chế (b) → Phản biện <em>Yet recycling and reusing...</em> (d) → Định nghĩa 2 khái niệm (e) → So sánh <em>The latter</em> (= reusing) tiết kiệm năng lượng hơn (a) → Lời kêu gọi <em>therefore</em> (c).", "vocabNotes": "<em>in the same breath</em>: nhắc chung cùng lúc; <em>discarded (adj)</em>: bị vứt bỏ; <em>consign (v)</em>: vứt/giao vào.", "collocEn": "conserve energy", "collocVi": "tiết kiệm, bảo toàn năng lượng"}, {"num": 26, "stem": "", "cols": 4, "answer": "C", "sentences": ["<strong>a.</strong> Anna: I know, but a stable salary isn't worth it if I feel exhausted every single day.", "<strong>b.</strong> Anna: I'm thinking about leaving my office job and working as a freelancer.", "<strong>c.</strong> Ben: Are you sure? Freelancers' incomes can fluctuate considerably from month to month."], "options": ["b-a-c", "c-b-a", "b-c-a", "a-c-b"], "explanation": "Anna nói dự định làm freelancer (b) → Ben cảnh báo thu nhập bấp bênh (c) → Anna phản hồi lương ổn định không đáng nếu kiệt sức (a).", "vocabNotes": "<em>fluctuate (v)</em>: dao động, lên xuống thất thường; <em>exhausted (adj)</em>: kiệt sức.", "collocEn": "a stable salary", "collocVi": "mức lương ổn định"}, {"num": 27, "stem": "", "cols": 4, "answer": "C", "sentences": ["<strong>a.</strong> Lan: Not necessarily. Rents are lower there, but commuting costs and time may cancel out the savings.", "<strong>b.</strong> Minh: How are you finding life in the city centre these days, Lan?", "<strong>c.</strong> Minh: Fair enough. You'd better calculate the total costs before making any decision.", "<strong>d.</strong> Lan: Honestly, I'm considering moving to the suburbs to escape the noise and the high cost of living.", "<strong>e.</strong> Minh: Would that really save you money, though?"], "options": ["d-b-e-a-c", "b-e-d-a-c", "b-d-e-a-c", "b-d-a-e-c"], "explanation": "Minh hỏi thăm (b) → Lan nói muốn chuyển ra ngoại ô (d) → Minh hỏi có tiết kiệm tiền không (e) → Lan trả lời <em>Not necessarily</em> (a) → Minh khuyên tính tổng chi phí (c).", "vocabNotes": "<em>cancel out (phr.v)</em>: triệt tiêu, bù trừ hết; <em>fair enough</em>: cũng có lý.", "collocEn": "cost of living", "collocVi": "chi phí sinh hoạt"}, {"num": 28, "stem": "Dear Mr Hoang,<br>...<br>Yours sincerely,<br>Nguyen Thi Mai", "cols": 4, "answer": "C", "sentences": ["<strong>a.</strong> I would be grateful if you could consider my application and invite me for an interview at your convenience.", "<strong>b.</strong> I am writing in response to your advertisement for a part-time library assistant, which appeared on your website last week.", "<strong>c.</strong> Although I am still a student with no formal work experience, I have volunteered at my school library for two years.", "<strong>d.</strong> Furthermore, I am available every evening and at weekends, so I can work flexible shifts.", "<strong>e.</strong> This experience has taught me to organise my time effectively and to stay calm under pressure."], "options": ["b-e-c-d-a", "c-b-e-d-a", "b-c-e-d-a", "b-c-d-e-a"], "explanation": "Bố cục thư xin việc: Lý do viết thư (b) → Kinh nghiệm tình nguyện thư viện (c) → Bài học từ kinh nghiệm đó <em>This experience</em> (e) → Thời gian linh hoạt <em>Furthermore</em> (d) → Lời kết xin phỏng vấn (a).", "vocabNotes": "<em>at your convenience</em>: vào lúc ông/bà thuận tiện; <em>flexible shifts</em>: ca làm việc linh hoạt.", "collocEn": "in response to", "collocVi": "để phản hồi lại"}]}, {"instruction": "Read the following advertisement and mark the letter A, B, C, or D on your answer sheet to indicate the option that best fits each of the numbered blanks.", "passageTitle": "Magical Park: Redefining urban living in our city", "passageStyle": "box", "passage": "<p>Are you looking for a home that's modern, spacious, and smart? Magical Park might just be what you've been dreaming of! Imagine living in a beautifully <strong>(29)</strong> ________ home designed to meet your every need. With vast parks and lakes, it's the perfect place to enjoy your <strong>(30)</strong> ________ home. Every home is equipped with cutting-edge technology, ensuring comfort and security. Magical Park also features a high-speed transportation system <strong>(31)</strong> ________ residents to central Ha Noi in no time. The community promotes a green lifestyle, encouraging you to engage <strong>(32)</strong> ________ healthy activities while enjoying world-class amenities. Residents can <strong>(33)</strong> ________ full advantage of these conveniences, from public transport to smart living features. Life at Magical Park is bound <strong>(34)</strong> ________ as more exciting developments continue to unfold.</p>\n            <p>So, what are you waiting for? Your dream home is waiting for you at Magical Park!</p>", "questions": [{"num": 29, "stem": "", "cols": 4, "answer": "B", "options": ["decoration", "decorated", "decorate", "decorating"], "explanation": "Trước danh từ <em>home</em> cần quá khứ phân từ mang nghĩa bị động (ngôi nhà được trang trí đẹp mắt) → <em>decorated</em>.", "vocabNotes": "<em>cutting-edge (adj)</em>: tiên tiến bậc nhất; <em>unfold (v)</em>: mở ra, diễn ra.", "collocEn": "beautifully decorated home", "collocVi": "ngôi nhà được trang trí đẹp mắt"}, {"num": 30, "stem": "", "cols": 2, "answer": "D", "options": ["spacious modern ideal", "ideal modern spacious", "modern spacious ideal", "ideal spacious modern"], "explanation": "Trật tự tính từ OSASCOMP: Opinion (<em>ideal</em>) → Size (<em>spacious</em>) → Age (<em>modern</em>).", "vocabNotes": "<em>spacious (adj)</em>: rộng rãi; <em>ideal (adj)</em>: lý tưởng.", "collocEn": "world-class amenities", "collocVi": "tiện ích đẳng cấp thế giới"}, {"num": 31, "stem": "", "cols": 4, "answer": "A", "options": ["connecting", "to connect", "which connect", "connected"], "explanation": "Rút gọn mệnh đề quan hệ chủ động (hệ thống giao thông kết nối cư dân) → dùng V-ing <em>connecting</em>. (C sai vì <em>system</em> số ít phải là <em>connects</em>).", "vocabNotes": "<em>in no time</em>: trong chớp mắt, rất nhanh chóng.", "collocEn": "in no time", "collocVi": "rất nhanh, trong chốc lát"}, {"num": 32, "stem": "", "cols": 4, "answer": "D", "options": ["with", "to", "on", "in"], "explanation": "Cụm động từ cố định <em>engage in something</em> = tham gia vào hoạt động gì.", "vocabNotes": "<em>engage in (phr.v)</em>: tham gia vào; <em>promote (v)</em>: thúc đẩy.", "collocEn": "engage in healthy activities", "collocVi": "tham gia các hoạt động lành mạnh"}, {"num": 33, "stem": "", "cols": 4, "answer": "B", "options": ["make", "take", "raise", "meet"], "explanation": "Cụm cố định <em>take full advantage of</em> = tận dụng tối đa.", "vocabNotes": "<em>convenience (n)</em>: sự tiện nghi, tiện lợi.", "collocEn": "take full advantage of", "collocVi": "tận dụng tối đa"}, {"num": 34, "stem": "", "cols": 4, "answer": "B", "options": ["improve", "to improve", "improved", "improving"], "explanation": "Cấu trúc <em>be bound to + V-inf</em> = chắc chắn sẽ làm gì.", "vocabNotes": "<em>be bound to V</em>: chắc chắn sẽ.", "collocEn": "be bound to improve", "collocVi": "chắc chắn sẽ cải thiện"}]}, {"instruction": "Mark the letter A, B, C, or D on your answer sheet to indicate the correct answer to each of the following questions.", "questions": [{"num": 35, "stem": "Leaves and branches ________ naturally in the soil over time, enriching it with organic matter and creating a fertile ground for plants to grow.", "cols": 4, "answer": "A", "options": ["decompose", "erode", "dissolve", "evaporate"], "explanation": "Lá và cành cây phân hủy tự nhiên trong đất → <em>decompose</em>.", "vocabNotes": "<em>decompose (v)</em>: phân hủy; <em>erode (v)</em>: xói mòn; <em>dissolve (v)</em>: hòa tan; <em>evaporate (v)</em>: bay hơi; <em>fertile (adj)</em>: màu mỡ.", "collocEn": "decompose naturally", "collocVi": "phân hủy tự nhiên"}, {"num": 36, "stem": "Due to sudden changes in customer demand, the factory had to ________ extra part-time workers to meet the delivery deadline.", "cols": 4, "answer": "A", "options": ["take on", "throw away", "turn off", "give up"], "explanation": "Cụm động từ <em>take on</em> = tuyển thêm (nhân công) / đảm nhận.", "vocabNotes": "<em>take on</em>: tuyển thêm; <em>throw away</em>: vứt bỏ; <em>turn off</em>: tắt; <em>give up</em>: từ bỏ.", "collocEn": "meet the delivery deadline", "collocVi": "kịp hạn giao hàng"}, {"num": 37, "stem": "The city center is filled with high-rise buildings that symbolize ________ and economic growth.", "cols": 2, "answer": "D", "options": ["natural landscapes", "rural life", "overcrowded streets", "urban development"], "explanation": "Nhà cao tầng ở trung tâm biểu tượng cho sự phát triển đô thị (<em>urban development</em>) và tăng trưởng kinh tế.", "vocabNotes": "<em>symbolize (v)</em>: tượng trưng cho; <em>high-rise building</em>: tòa nhà cao tầng.", "collocEn": "urban development", "collocVi": "sự phát triển đô thị"}, {"num": 38, "stem": "Governments should ________ concrete measures to address the growing problem of air pollution.", "cols": 4, "answer": "C", "options": ["do", "make", "take", "get"], "explanation": "Collocation chuẩn: <em>take measures</em> (thực hiện các biện pháp).", "vocabNotes": "<em>concrete measures</em>: các biện pháp cụ thể; <em>address (v)</em>: giải quyết.", "collocEn": "take concrete measures", "collocVi": "thực hiện các biện pháp cụ thể"}, {"num": 39, "stem": "Youth volunteers are actively working to raise local residents' awareness ________ the harmful effects of single-use plastics.", "cols": 4, "answer": "A", "options": ["of", "for", "with", "at"], "explanation": "Cấu trúc <em>raise awareness of something</em> (nâng cao nhận thức về điều gì).", "vocabNotes": "<em>single-use plastics</em>: đồ nhựa dùng một lần; <em>harmful effects</em>: tác hại.", "collocEn": "raise awareness of", "collocVi": "nâng cao nhận thức về"}, {"num": 40, "stem": "The population of this coastal city ________ dramatically since the new industrial zone opened five years ago.", "cols": 4, "answer": "D", "options": ["was increasing", "increased", "increases", "has increased"], "explanation": "Có mệnh đề <em>since + Quá khứ đơn</em> → mệnh đề chính chia Hiện tại hoàn thành (<em>has increased</em>).", "vocabNotes": "<em>coastal city</em>: thành phố ven biển; <em>industrial zone</em>: khu công nghiệp.", "collocEn": "increase dramatically", "collocVi": "tăng mạnh mẽ"}, {"num": 41, "stem": "Several traditional customs that can do damage to the environment should be changed for a more ________ future.", "cols": 4, "answer": "D", "options": ["single-use", "recyclable", "reusable", "sustainable"], "explanation": "Cụm từ cố định <em>a sustainable future</em> (một tương lai bền vững).", "vocabNotes": "<em>sustainable (adj)</em>: bền vững; <em>recyclable (adj)</em>: có thể tái chế; <em>reusable (adj)</em>: có thể tái sử dụng.", "collocEn": "a sustainable future", "collocVi": "một tương lai bền vững"}, {"num": 42, "stem": "________ the salary for the internship is relatively modest, it offers invaluable hands-on experience in software engineering.", "cols": 4, "answer": "D", "options": ["Because", "Therefore", "Unless", "Although"], "explanation": "Hai vế tương phản (lương khiêm tốn >< kinh nghiệm thực tế vô giá) → dùng liên từ nhượng bộ <em>Although</em>.", "vocabNotes": "<em>modest (adj)</em>: khiêm tốn; <em>invaluable (adj)</em>: vô giá; <em>hands-on experience</em>: kinh nghiệm thực tế.", "collocEn": "invaluable hands-on experience", "collocVi": "kinh nghiệm thực tế vô giá"}, {"num": 43, "stem": "Due to the rapid expansion of the company, several job ________ have become available for qualified candidates with relevant professional experience.", "cols": 4, "answer": "B", "options": ["professions", "vacancies", "occupations", "careers"], "explanation": "Vị trí công việc còn trống đang tuyển dụng → <em>job vacancies</em>.", "vocabNotes": "<em>vacancy (n)</em>: vị trí trống; <em>qualified candidate</em>: ứng viên đủ năng lực; <em>profession/occupation</em>: nghề nghiệp.", "collocEn": "job vacancies", "collocVi": "các vị trí việc làm còn trống"}, {"num": 44, "stem": "More commuters are switching to electric buses and bicycles, ________ helps cut down on urban air pollution.", "cols": 4, "answer": "A", "options": ["which", "who", "that", "where"], "explanation": "Đại từ quan hệ <em>which</em> đứng sau dấu phẩy thay thế cho cả mệnh đề phía trước (không dùng <em>that</em> sau dấu phẩy).", "vocabNotes": "<em>cut down on (phr.v)</em>: cắt giảm; <em>switch to (v)</em>: chuyển sang.", "collocEn": "cut down on air pollution", "collocVi": "cắt giảm ô nhiễm không khí"}]}, {"instruction": "Read the following leaflet and mark A, B, C, or D to indicate the option that best fits each numbered blank.", "passageTitle": "Smart Career Choices – Choosing the Right Field of Study", "passageStyle": "box", "passage": "<p>Your future starts with the right decision!</p>\n            <div class=\"passage-subhead\">The issue of choosing the wrong major</div>\n            <p>There are <strong>(45)</strong> ________ students today who struggle with choosing the right field of study due to a lack of proper career guidance. As a result, they often end up selecting the wrong major, <strong>(46)</strong> ________ to frustration and unmet academic goals. In many cases, students have to <strong>(47)</strong> ________ the university entrance exam because their chosen field doesn't align with their strengths or interests. It is crucial to make an informed decision about your major to avoid these setbacks.</p>\n            <div class=\"passage-subhead\">Tips for choosing the right major</div>\n            <ul>\n              <li>Before deciding on a major, ask yourself what you are truly <strong>(48)</strong> ________ about and where your strengths lie. Identify what you enjoy doing and where you can see yourself building a long-term career.</li>\n              <li>Don't rely solely on the opinions of friends or family. You should <strong>(49)</strong> ________ industry experts and professionals in the field you're interested in for advice and guidance rather than making decisions based on emotions or external pressures.</li>\n              <li>Fields of study can evolve over time, so it's essential to research the demand and job <strong>(50)</strong> ________ in the future. Choosing a major in a growing industry can provide more opportunities for career advancement.</li>\n            </ul>", "questions": [{"num": 45, "stem": "", "cols": 4, "answer": "D", "options": ["few", "each", "plenty", "a lot of"], "explanation": "Trước danh từ số nhiều <em>students</em> mang nghĩa nhiều → <em>a lot of</em>. (<em>each</em> + N số ít; <em>plenty</em> thiếu <em>of</em>; <em>few</em> nghĩa là rất ít).", "vocabNotes": "<em>career guidance</em>: hướng nghiệp; <em>setback (n)</em>: trở ngại, bước lùi.", "collocEn": "make an informed decision", "collocVi": "đưa ra quyết định sáng suốt có cơ sở"}, {"num": 46, "stem": "", "cols": 4, "answer": "D", "options": ["to lead", "leads", "which lead", "leading"], "explanation": "Rút gọn mệnh đề quan hệ chỉ kết quả (<em>which leads</em> → <em>leading</em>). C sai vì động từ <em>lead</em> chưa chia số ít.", "vocabNotes": "<em>frustration (n)</em>: sự thất vọng, bức bối; <em>unmet (adj)</em>: chưa đạt được.", "collocEn": "lead to frustration", "collocVi": "dẫn đến sự thất vọng"}, {"num": 47, "stem": "", "cols": 4, "answer": "D", "options": ["revise", "redo", "review", "retake"], "explanation": "Collocation chuẩn cho việc thi lại kỳ thi: <em>retake an exam</em>.", "vocabNotes": "<em>retake (v)</em>: thi lại; <em>revise (v)</em>: ôn tập; <em>align with (v)</em>: phù hợp với.", "collocEn": "retake the entrance exam", "collocVi": "thi lại kỳ thi tuyển sinh"}, {"num": 48, "stem": "", "cols": 4, "answer": "C", "options": ["responsible", "obsessed", "passionate", "grateful"], "explanation": "Cấu trúc <em>be passionate about something</em> = đam mê điều gì.", "vocabNotes": "<em>passionate (adj)</em>: đam mê; <em>obsessed (adj)</em>: bị ám ảnh; <em>grateful (adj)</em>: biết ơn.", "collocEn": "be passionate about", "collocVi": "đam mê về"}, {"num": 49, "stem": "", "cols": 4, "answer": "A", "options": ["reach out to", "reach for", "search for", "look up to"], "explanation": "Cụm động từ <em>reach out to someone</em> = liên hệ, tìm đến ai để xin lời khuyên/hỗ trợ.", "vocabNotes": "<em>reach out to</em>: liên hệ tìm sự giúp đỡ; <em>reach for</em>: với lấy; <em>look up to</em>: ngưỡng mộ.", "collocEn": "reach out to industry experts", "collocVi": "liên hệ với các chuyên gia trong ngành"}, {"num": 50, "stem": "", "cols": 4, "answer": "D", "options": ["aspects", "accounts", "schedules", "prospects"], "explanation": "Collocation <em>job prospects</em> = triển vọng nghề nghiệp trong tương lai.", "vocabNotes": "<em>prospect (n)</em>: triển vọng; <em>aspect (n)</em>: khía cạnh; <em>career advancement</em>: sự thăng tiến nghề nghiệp.", "collocEn": "job prospects", "collocVi": "triển vọng nghề nghiệp"}]}]};
+const UNIT_DICT = {"impervious": "không thấm nước, bịt kín", "permeable": "có thể thấm nước", "sealed": "bịt kín, không thấm", "channelised": "bị kênh hóa, dẫn dòng cứng", "natural buffers": "vùng đệm tự nhiên", "sponge city": "đô thị bọt biển", "runoff": "nước chảy tràn trên bề mặt", "drainage infrastructure": "hạ tầng thoát nước", "carbon footprint": "dấu chân carbon, lượng phát thải khí nhà kính", "resilience": "khả năng chống chịu, phục hồi", "adaptation": "sự thích ứng", "mitigation": "sự giảm nhẹ (tác động)", "hand in hand": "song hành, đi đôi với nhau", "genuine": "thực sự, chân chính, đích thực", "superficial": "hời hợt, bề nổi", "unprecedented": "chưa từng có tiền lệ", "demographers": "các nhà nhân khẩu học", "urban sprawl": "sự mở rộng đô thị thiếu kiểm soát", "equitable": "công bằng", "fit the bill": "đáp ứng đúng yêu cầu", "anthropogenic": "do con người gây ra", "overwhelming": "áp đảo, phần lớn", "diminishing": "đang suy giảm dần", "escalating": "đang leo thang, gia tăng nhanh", "catastrophes": "thảm họa", "precarious": "bấp bênh, không chắc chắn", "precipitation": "lượng mưa", "degradation": "sự suy thoái", "systemic": "mang tính hệ thống", "cutting-edge": "tiên tiến, hiện đại bậc nhất", "amenities": "tiện ích, tiện nghi", "engage in": "tham gia vào", "take full advantage of": "tận dụng tối đa", "be bound to": "chắc chắn sẽ", "decompose": "phân hủy", "take on": "tuyển dụng thêm, đảm nhận", "take concrete measures": "thực hiện các biện pháp cụ thể", "raise awareness of": "nâng cao nhận thức về", "sustainable": "bền vững", "hands-on experience": "kinh nghiệm thực tế", "job vacancies": "các vị trí việc làm còn trống", "retake": "thi lại", "passionate about": "đam mê về", "reach out to": "liên hệ, tìm đến (để xin lời khuyên/giúp đỡ)", "job prospects": "triển vọng nghề nghiệp"};
+
+let answers = {};
+let isGraded = false;
+let activeTool = null;
+let savedRange = null;
+let selectedTextCache = "";
+let hlCounter = 1;
+
+const VOCAB_KEY = `vocab_bank_mock_${EXAM_CODE}`;
+let vocabList = [];
+try {
+  vocabList = JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]');
+} catch (e) { vocabList = []; }
+
+let totalSeconds = 60 * 60;
+let timerInterval = null;
+let timerRunning = false;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function switchTab(tab) {
+  document.getElementById('tabBtnExam').classList.toggle('active', tab === 'exam');
+  document.getElementById('tabBtnVocab').classList.toggle('active', tab === 'vocab');
+  document.getElementById('tabExam').classList.toggle('active', tab === 'exam');
+  document.getElementById('tabVocab').classList.toggle('active', tab === 'vocab');
+}
+
+function renderExam() {
+  const container = document.getElementById('examContent');
+  let html = '';
+
+  EXAM_DATA.sections.forEach(sec => {
+    html += `<section class="section-block">`;
+    html += `<div class="section-instruction">${sec.instruction}</div>`;
+
+    if (sec.passage) {
+      const boxClass = sec.passageStyle === 'plain' ? 'passage-box plain indent' : 'passage-box';
+      html += `<div class="${boxClass}">`;
+      if (sec.passageTitle) html += `<div class="passage-title">${sec.passageTitle}</div>`;
+      html += sec.passage;
+      html += `</div>`;
+    }
+
+    sec.questions.forEach(q => {
+      const colsClass = q.cols === 1 ? 'cols-1' : (q.cols === 2 ? 'cols-2' : '');
+      html += `<div class="question-item" id="q-item-${q.num}">`;
+      html += `<div class="q-stem"><span class="q-num">Question ${q.num}.</span> ${q.stem || ''}<span class="q-status-badge" id="badge-${q.num}"></span></div>`;
+
+      if (q.sentences && q.sentences.length) {
+        html += `<div class="q-sentences">`;
+        q.sentences.forEach(s => { html += `<div>${s}</div>`; });
+        html += `</div>`;
+      }
+
+      html += `<div class="options-grid ${colsClass}">`;
+      ['A', 'B', 'C', 'D'].forEach((letter, idx) => {
+        html += `
+          <div class="opt-btn" id="opt-${q.num}-${letter}" onclick="selectOption(${q.num}, '${letter}')">
+            <span class="opt-letter">${letter}.</span>
+            <span class="opt-text">${q.options[idx]}</span>
+          </div>`;
+      });
+      html += `</div>`;
+
+      const safeEn = (q.collocEn || '').replace(/'/g, "\\'");
+      const safeVi = (q.collocVi || '').replace(/'/g, "\\'");
+      html += `<button class="explain-toggle" id="exptog-${q.num}" onclick="toggleExplain(${q.num})">▸ Xem giải thích, Từ vựng &amp; Collocation</button>`;
+      html += `<div class="explain-box" id="exp-${q.num}">
+        <div class="exp-main"><strong>Đáp án ${q.answer}:</strong> ${q.explanation}</div>
+        ${q.vocabNotes ? `<div class="vocab-note">📖 <strong>Từ vựng khó trong đáp án:</strong> ${q.vocabNotes}</div>` : ''}
+        ${q.collocEn ? `<div class="colloc-note">
+          <span>📌 <strong>Collocation / Ghi chú:</strong> <em>${q.collocEn}</em> — ${q.collocVi}</span>
+          <button class="colloc-save-btn" onclick="saveVocabItem('${safeEn}', '${safeVi}')">+ Lưu từ</button>
+        </div>` : ''}
+      </div>`;
+      html += `</div>`;
+    });
+
+    html += `</section>`;
+  });
+
+  container.innerHTML = html;
+
+  const grid = document.getElementById('qGrid');
+  let gridHtml = '';
+  for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+    gridHtml += `<button class="q-cell" id="cell-${i}" onclick="scrollToQuestion(${i})">${i}</button>`;
+  }
+  grid.innerHTML = gridHtml;
+}
+
+function getAllQuestions() {
+  const list = [];
+  EXAM_DATA.sections.forEach(s => s.questions.forEach(q => list.push(q)));
+  return list;
+}
+
+function selectOption(qNum, letter) {
+  if (isGraded) return;
+  if (activeTool === 'eraser') return;
+  if (window.getSelection().toString().trim().length > 0) return;
+
+  if (!timerRunning && totalSeconds === 60 * 60) startTimer();
+
+  answers[qNum] = letter;
+  ['A', 'B', 'C', 'D'].forEach(l => {
+    document.getElementById(`opt-${qNum}-${l}`).classList.toggle('selected', l === letter);
+  });
+
+  const cell = document.getElementById(`cell-${qNum}`);
+  if (cell) cell.classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(answers).length;
+  document.getElementById('progressText').textContent = `${count} / ${TOTAL_QUESTIONS}`;
+  document.getElementById('progressFill').style.width = `${(count / TOTAL_QUESTIONS) * 100}%`;
+}
+
+function scrollToQuestion(qNum) {
+  const el = document.getElementById(`q-item-${qNum}`);
+  if (!el) return;
+  if (el.classList.contains('hidden-by-filter')) {
+    setReviewMode('all');
+  }
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('flash-highlight');
+  setTimeout(() => el.classList.remove('flash-highlight'), 900);
+}
+
+// TIMER
+function updateTimerDisplay() {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  const disp = document.getElementById('timerDisplay');
+  disp.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  disp.classList.toggle('warning', totalSeconds <= 300);
+}
+function startTimer() {
+  if (timerRunning || isGraded) return;
+  timerRunning = true;
+  document.getElementById('timerToggleBtn').textContent = 'Tạm dừng';
+  timerInterval = setInterval(() => {
+    if (totalSeconds > 0) {
+      totalSeconds--;
+      updateTimerDisplay();
+    } else {
+      stopTimer();
+      alert('Hết giờ làm bài! Hệ thống sẽ tự động nộp bài và chấm điểm.');
+      submitExam(true);
+    }
+  }, 1000);
+}
+function stopTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById('timerToggleBtn').textContent = 'Tiếp tục';
+}
+function toggleTimer() {
+  if (isGraded) return;
+  if (timerRunning) stopTimer();
+  else startTimer();
+}
+
+// GRADING & REVIEW MODES
+function submitExam(force = false) {
+  if (isGraded) return;
+  const answeredCount = Object.keys(answers).length;
+  if (!force && answeredCount < TOTAL_QUESTIONS) {
+    if (!confirm(`Bạn mới khoanh ${answeredCount}/${TOTAL_QUESTIONS} câu. Bạn có chắc muốn nộp bài ngay không?`)) return;
+  }
+
+  stopTimer();
+  isGraded = true;
+  document.getElementById('examPaper').classList.add('graded');
+  document.getElementById('btnSubmit').disabled = true;
+  document.getElementById('btnSubmit').style.opacity = '0.6';
+
+  let correctCount = 0;
+  getAllQuestions().forEach(q => {
+    const userAns = answers[q.num];
+    const isRight = userAns === q.answer;
+    if (isRight) correctCount++;
+
+    const correctOpt = document.getElementById(`opt-${q.num}-${q.answer}`);
+    if (correctOpt) correctOpt.classList.add('is-correct');
+
+    if (userAns && !isRight) {
+      const wrongOpt = document.getElementById(`opt-${q.num}-${userAns}`);
+      if (wrongOpt) wrongOpt.classList.add('is-wrong');
+    }
+
+    const badge = document.getElementById(`badge-${q.num}`);
+    if (badge) {
+      badge.textContent = isRight ? '✓ Đúng' : (userAns ? `✗ Sai (ĐA: ${q.answer})` : `✗ Bỏ trống (ĐA: ${q.answer})`);
+      badge.className = `q-status-badge ${isRight ? 'ok' : 'no'}`;
+    }
+
+    const cell = document.getElementById(`cell-${q.num}`);
+    if (cell) {
+      cell.classList.remove('answered');
+      cell.classList.add(isRight ? 'correct' : 'wrong');
+    }
+  });
+
+  const score10 = ((correctCount / TOTAL_QUESTIONS) * 10).toFixed(2).replace(/\.00$/, '.0');
+  document.getElementById('scoreGrade').textContent = `ĐIỂM: ${score10} / 10`;
+  document.getElementById('scoreDetail').textContent = `Đúng ${correctCount}/${TOTAL_QUESTIONS} câu • Sai/Trống ${TOTAL_QUESTIONS - correctCount} câu`;
+  document.getElementById('scoreStamp').classList.add('visible');
+
+  setReviewMode('clean');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setReviewMode(mode) {
+  if (!isGraded) return;
+  document.getElementById('btnReviewWrong').classList.toggle('wrong-active', mode === 'wrong');
+  document.getElementById('btnReviewAll').classList.toggle('active', mode === 'all');
+  document.getElementById('btnReviewClean').classList.toggle('active', mode === 'clean');
+
+  let wrongCount = 0;
+  getAllQuestions().forEach(q => {
+    const isRight = answers[q.num] === q.answer;
+    if (!isRight) wrongCount++;
+    const item = document.getElementById(`q-item-${q.num}`);
+    const box = document.getElementById(`exp-${q.num}`);
+    const tog = document.getElementById(`exptog-${q.num}`);
+
+    if (mode === 'wrong') {
+      item.classList.toggle('hidden-by-filter', isRight);
+      const showExp = !isRight;
+      box.classList.toggle('open', showExp);
+      tog.textContent = showExp ? '▾ Ẩn giải thích' : '▸ Xem giải thích, Từ vựng & Collocation';
+    } else if (mode === 'all') {
+      item.classList.remove('hidden-by-filter');
+      box.classList.add('open');
+      tog.textContent = '▾ Ẩn giải thích';
+    } else {
+      item.classList.remove('hidden-by-filter');
+      box.classList.remove('open');
+      tog.textContent = '▸ Xem giải thích, Từ vựng & Collocation';
+    }
+  });
+
+  if (mode === 'wrong' && wrongCount === 0) {
+    showToast(`Xuất sắc! Bạn làm đúng ${TOTAL_QUESTIONS}/${TOTAL_QUESTIONS} câu, không có câu sai nào.`);
+  }
+}
+
+function toggleExplain(qNum) {
+  const box = document.getElementById(`exp-${qNum}`);
+  const btn = document.getElementById(`exptog-${qNum}`);
+  const open = box.classList.toggle('open');
+  btn.textContent = open ? '▾ Ẩn giải thích' : '▸ Xem giải thích, Từ vựng & Collocation';
+}
+
+function resetExam() {
+  if (!confirm('Bạn có muốn xóa toàn bộ đáp án để làm lại từ đầu không? (Bảng từ vựng vẫn được giữ nguyên)')) return;
+  stopTimer();
+  totalSeconds = 60 * 60;
+  updateTimerDisplay();
+  document.getElementById('timerToggleBtn').textContent = 'Bắt đầu';
+
+  answers = {};
+  isGraded = false;
+
+  document.getElementById('examPaper').classList.remove('graded');
+  document.getElementById('scoreStamp').classList.remove('visible');
+  document.getElementById('btnSubmit').disabled = false;
+  document.getElementById('btnSubmit').style.opacity = '1';
+
+  updateProgress();
+  renderExam();
+}
+
+// HIGHLIGHTER
+function setTool(tool) {
+  activeTool = (activeTool === tool) ? null : tool;
+  document.getElementById('hlYellow').classList.toggle('active', activeTool === 'yellow');
+  document.getElementById('hlPink').classList.toggle('active', activeTool === 'pink');
+  document.getElementById('hlGreen').classList.toggle('active', activeTool === 'green');
+  document.getElementById('hlEraser').classList.toggle('eraser-active', activeTool === 'eraser');
+  document.body.classList.toggle('eraser-mode', activeTool === 'eraser');
+
+  const tip = document.getElementById('hlTip');
+  if (activeTool === 'eraser') {
+    tip.innerHTML = '<strong style="color:#b91c1c;">Đang bật Cục tẩy:</strong> Bấm trực tiếp vào từng vùng đã highlight để xóa riêng phần đó.';
+  } else if (activeTool) {
+    const label = activeTool === 'yellow' ? 'Vàng' : (activeTool === 'pink' ? 'Hồng' : 'Xanh');
+    tip.innerHTML = `<strong>Đang bật bút ${label}:</strong> Bôi đen chữ trên đề để highlight ngay.`;
+  } else {
+    tip.innerHTML = 'Bôi đen bất kỳ từ/cụm nào trên đề để highlight hoặc lưu từ vựng. Bật <strong>Xóa từng phần</strong> rồi bấm vào đoạn cần xóa (hoặc bấm đúp vào vùng highlight).';
+  }
+}
+
+function unwrapHighlightGroup(hlId) {
+  const marks = document.querySelectorAll(`mark[data-hl-id="${hlId}"]`);
+  marks.forEach(m => {
+    const parent = m.parentNode;
+    if (!parent) return;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+    parent.normalize();
+  });
+}
+
+function highlightRange(range, color) {
+  const paper = document.getElementById('examPaper');
+  if (!paper.contains(range.commonAncestorContainer)) return false;
+
+  const hlId = 'hl-' + (hlCounter++);
+  const textNodes = [];
+
+  if (range.startContainer === range.endContainer && range.startContainer.nodeType === 3) {
+    textNodes.push(range.startContainer);
+  } else {
+    const walker = document.createTreeWalker(
+      range.commonAncestorContainer,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode: function(node) {
+          if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          if (range.intersectsNode(node)) return NodeFilter.FILTER_ACCEPT;
+          return NodeFilter.FILTER_REJECT;
+        }
+      }
+    );
+    let n;
+    while ((n = walker.nextNode())) textNodes.push(n);
+  }
+
+  if (!textNodes.length) return false;
+
+  textNodes.forEach(node => {
+    let startOffset = (node === range.startContainer) ? range.startOffset : 0;
+    let endOffset = (node === range.endContainer) ? range.endOffset : node.nodeValue.length;
+    if (startOffset >= endOffset) return;
+
+    let target = node;
+    if (endOffset < target.nodeValue.length) target.splitText(endOffset);
+    if (startOffset > 0) target = target.splitText(startOffset);
+
+    const mark = document.createElement('mark');
+    mark.className = `hl-mark hl-${color}`;
+    mark.dataset.hlId = hlId;
+    mark.title = 'Bấm đúp (hoặc bật Cục tẩy rồi bấm) để xóa phần highlight này';
+    target.parentNode.insertBefore(mark, target);
+    mark.appendChild(target);
+  });
+
+  return true;
+}
+
+document.getElementById('examPaper').addEventListener('click', (e) => {
+  const mark = e.target.closest('mark.hl-mark');
+  if (mark && activeTool === 'eraser') {
+    e.stopPropagation();
+    unwrapHighlightGroup(mark.dataset.hlId);
+    showToast('Đã xóa phần highlight đã chọn');
+  }
+});
+
+document.getElementById('examPaper').addEventListener('dblclick', (e) => {
+  const mark = e.target.closest('mark.hl-mark');
+  if (mark) {
+    e.stopPropagation();
+    unwrapHighlightGroup(mark.dataset.hlId);
+    showToast('Đã xóa phần highlight này');
+  }
+});
+
+function clearAllHighlights() {
+  const marks = document.querySelectorAll('#examPaper mark.hl-mark');
+  if (!marks.length) return;
+  if (!confirm('Bạn có chắc muốn xóa TẤT CẢ các vùng highlight trên đề không?')) return;
+  marks.forEach(m => {
+    const parent = m.parentNode;
+    if (!parent) return;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+    parent.normalize();
+  });
+}
+
+document.addEventListener('mouseup', (e) => {
+  const pop = document.getElementById('selPopover');
+  if (pop.contains(e.target)) return;
+
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.toString().trim()) {
+    hidePopover();
+    return;
+  }
+
+  const paper = document.getElementById('examPaper');
+  const range = sel.getRangeAt(0);
+  if (!paper.contains(range.commonAncestorContainer)) {
+    hidePopover();
+    return;
+  }
+
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+    hidePopover();
+    return;
+  }
+
+  if (activeTool === 'yellow' || activeTool === 'pink' || activeTool === 'green') {
+    highlightRange(range, activeTool);
+    sel.removeAllRanges();
+    hidePopover();
+    return;
+  }
+
+  if (activeTool === 'eraser') {
+    hidePopover();
+    return;
+  }
+
+  savedRange = range.cloneRange();
+  selectedTextCache = sel.toString().trim().replace(/\s+/g, ' ');
+  const rect = range.getBoundingClientRect();
+  pop.style.left = Math.max(10, Math.min(window.innerWidth - 230, rect.left + rect.width / 2 - 105)) + 'px';
+  pop.style.top = Math.max(10, rect.top - 42) + 'px';
+  pop.classList.add('show');
+});
+
+function hidePopover() {
+  document.getElementById('selPopover').classList.remove('show');
+}
+
+function applyPopoverHighlight(color) {
+  if (savedRange) {
+    highlightRange(savedRange, color);
+    window.getSelection().removeAllRanges();
+    savedRange = null;
+  }
+  hidePopover();
+}
+
+function lookupMeaning(enText) {
+  const key = enText.toLowerCase().replace(/[.,!?;:"'()]/g, '').trim();
+  if (UNIT_DICT[key]) return UNIT_DICT[key];
+  return '';
+}
+
+function saveSelectedToVocab() {
+  if (!selectedTextCache) return;
+  const meaning = lookupMeaning(selectedTextCache);
+  saveVocabItem(selectedTextCache, meaning, true);
+  window.getSelection().removeAllRanges();
+  hidePopover();
+}
+
+// VOCABULARY BANK
+function persistVocab() {
+  try { localStorage.setItem(VOCAB_KEY, JSON.stringify(vocabList)); } catch (e) {}
+  document.getElementById('vocabCountBadge').textContent = vocabList.length;
+}
+
+function renderVocabTable() {
+  const tbody = document.getElementById('vocabTableBody');
+  document.getElementById('vocabCountBadge').textContent = vocabList.length;
+
+  if (!vocabList.length) {
+    tbody.innerHTML = `<tr><td colspan="3" class="vocab-empty">Chưa có từ vựng nào.<br>Bôi đen từ trên đề và bấm <strong>+ Lưu từ</strong>, hoặc bấm lưu ngay ở phần ghi chú Collocation!</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = vocabList.map((item, idx) => `
+    <tr>
+      <td><input class="vocab-cell-input en-col" value="${escapeHtml(item.en)}" onchange="updateVocab(${idx}, 'en', this.value)"></td>
+      <td><input class="vocab-cell-input" placeholder="Nhập nghĩa..." value="${escapeHtml(item.vi)}" onchange="updateVocab(${idx}, 'vi', this.value)"></td>
+      <td style="text-align:center;"><button class="vocab-del-btn" title="Xóa từ này" onclick="deleteVocab(${idx})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function saveVocabItem(en, vi = '', focusTab = false) {
+  const cleanEn = en.trim();
+  if (!cleanEn) return;
+  const exists = vocabList.some(v => v.en.toLowerCase() === cleanEn.toLowerCase());
+  if (exists) {
+    showToast(`"${cleanEn}" đã có trong bảng từ vựng!`);
+    if (focusTab) switchTab('vocab');
+    return;
+  }
+  vocabList.unshift({ en: cleanEn, vi: vi.trim() });
+  persistVocab();
+  renderVocabTable();
+  showToast(`Đã lưu "${cleanEn}" vào bảng từ vựng!`);
+  if (focusTab && !vi.trim()) {
+    switchTab('vocab');
+    setTimeout(() => {
+      const firstVi = document.querySelector('#vocabTableBody tr:first-child td:nth-child(2) input');
+      if (firstVi) firstVi.focus();
+    }, 60);
+  }
+}
+
+function addVocabFromForm() {
+  const enInp = document.getElementById('inpVocabEn');
+  const viInp = document.getElementById('inpVocabVi');
+  const en = enInp.value.trim();
+  let vi = viInp.value.trim();
+  if (!en) { enInp.focus(); return; }
+  if (!vi) vi = lookupMeaning(en);
+  saveVocabItem(en, vi, false);
+  enInp.value = '';
+  viInp.value = '';
+  enInp.focus();
+}
+
+function updateVocab(idx, field, value) {
+  if (!vocabList[idx]) return;
+  vocabList[idx][field] = value;
+  persistVocab();
+}
+
+function deleteVocab(idx) {
+  vocabList.splice(idx, 1);
+  persistVocab();
+  renderVocabTable();
+}
+
+function clearVocabList() {
+  if (!vocabList.length) return;
+  if (!confirm('Xóa toàn bộ bảng từ vựng đã lưu?')) return;
+  vocabList = [];
+  persistVocab();
+  renderVocabTable();
+}
+
+// EXPORT PDF
+function exportExamPDF(withHighlight = false) {
+  hidePopover();
+  if (!withHighlight) {
+    document.body.classList.add('print-no-hl');
+  } else {
+    document.body.classList.remove('print-no-hl');
+  }
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove('print-no-hl');
+  }, 500);
+}
+
+function exportVocabPDF() {
+  if (!vocabList.length) {
+    alert('Bảng từ vựng đang trống. Hãy lưu ít nhất 1 từ trước khi xuất PDF!');
+    return;
+  }
+  const stName = document.getElementById('stName').value.trim() || '........................................';
+  const stId = document.getElementById('stId').value.trim() || '............';
+
+  const rowsHtml = vocabList.map((v, i) => `
+    <tr>
+      <td style="text-align:center; width:42px;">${i + 1}</td>
+      <td style="font-weight:700; color:#4e342e; width:44%;">${escapeHtml(v.en)}</td>
+      <td>${escapeHtml(v.vi || '')}</td>
+    </tr>
+  `).join('');
+
+  const w = window.open('', '_blank', 'width=900,height=720');
+  w.document.write(`<!DOCTYPE html>
+  <html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <title>Vocabulary List – Student Mock Test</title>
+    <style>
+      @page { size: A4 portrait; margin: 16mm; }
+      body { font-family: 'Times New Roman', Times, serif; color: #231915; margin: 0; font-size: 15px; line-height: 1.5; }
+      .header { text-align: center; border-bottom: 2px solid #231915; padding-bottom: 10px; margin-bottom: 14px; }
+      .header h1 { font-size: 18px; margin: 0 0 4px; text-transform: uppercase; }
+      .header .sub { font-size: 14px; color: #4e342e; }
+      .meta { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 14.5px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #374151; padding: 7px 10px; text-align: left; }
+      th { background: #f6efe6; color: #4e342e; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      tr:nth-child(even) td { background: #faf6ef; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>SAVED VOCABULARY &amp; COLLOCATIONS</h1>
+      <div class="sub">STUDENT MOCK TEST (CODE ${EXAM_CODE})</div>
+    </div>
+    <div class="meta">
+      <div><strong>Student:</strong> ${escapeHtml(stName)}</div>
+      <div><strong>ID:</strong> ${escapeHtml(stId)}</div>
+      <div><strong>Total:</strong> ${vocabList.length}</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:center;">No.</th>
+          <th>English</th>
+          <th>Vietnamese</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <script>window.onload = function(){ window.print(); };<\/script>
+  </body>
+  </html>`);
+  w.document.close();
+}
+
+renderExam();
+renderVocabTable();
+updateTimerDisplay();
+</script>
+</body>
+</html>
